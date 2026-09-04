@@ -1,0 +1,16 @@
+{
+    "procedure": {
+        "name": "Clean Bike",
+        "technique_ref": "1. Wipe frame with microfiber towel and alcohol\n2. Wipe down tires with tire brush and water\n3. Dry off with rag"
+    },
+    "targets": [
+        { "name": "Giant Defy", "slug": "bike"}
+    ],
+    "uses": [
+        { "name": "Microfiber Mitt", "slug": "microfiber-towel"},
+        { "name": "Tire Brush", "slug": "big-nylon-brush"},
+        { "name": "Isopropyl Alcohol", "slug": "isopropyl-alcohol"},
+        { "name": "Cotton Rags", "slug": "cotton-rag"},
+        { "name": "Detailer Brush", "slug": "circular-nylon-brush"}
+    ]
+}

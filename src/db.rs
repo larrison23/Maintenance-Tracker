@@ -1,7 +1,7 @@
 use neo4rs::{query, Graph};
 use crate::models::{Component, row_to_component};
 
-/// Returns every Component node in the graph, regardless of restock status.
+// Returns every Component node in the graph
 pub async fn list_all_components(graph: &Graph) -> Vec<Component> {
     let mut result = graph
         .execute(query(
@@ -17,7 +17,7 @@ pub async fn list_all_components(graph: &Graph) -> Vec<Component> {
     components
 }
 
-//Returns only Components currently flagged as needing restock
+// Returns only Components where restock == true
 pub async fn list_restock_components(graph: &Graph) -> Vec<Component> {
     let mut result = graph
         .execute(query(
@@ -34,7 +34,21 @@ pub async fn list_restock_components(graph: &Graph) -> Vec<Component> {
     components
 }
 
-/// Creates of updates a node of the given `label`
+// Merges a procedure by name with technique ref
+pub async fn merge_procedure(graph: &Graph, id: &str, name: &str, technique_ref: &str) {
+    graph
+        .run(
+            query("MERGE (p:Procedure {name: $name}) SET p.id = $id, p.technique_ref = $technique_ref")
+            .param("id", id)
+            .param("name", name)
+            .param("technique_ref", technique_ref),
+        )
+        .await
+        .unwrap();
+}
+
+// Merges a node by id of the given `label`, sets slug if available
+// TODO: Make this merge by name and maybe make it specific to component
 pub async fn merge_node(graph: &Graph, label: &str, id: &str, name:&str, slug: Option<&str>) {
     let cypher = format!(
         "MERGE (n:{label} {{id: $id}}) SET n.name = $name{}",
@@ -46,7 +60,8 @@ pub async fn merge_node(graph: &Graph, label: &str, id: &str, name:&str, slug: O
     graph.run(q).await.unwrap();
 }
 
-/// Creates a relationship between two existing nodes, matched by name
+// Merges a relationship between two existing nodes, matched by name
+// Returns true if successful
 pub async fn merge_relationship_by_name(
     graph: &Graph,
     from_label: &str,
@@ -88,7 +103,7 @@ pub async fn merge_relationship_by_name(
     }
 }
 
-/// Sets the `needs_restock` flag on a Component, matched by name
+// Sets restock == true on a Component, matched by name
 pub async fn set_needs_restock(graph: &Graph, name: &str, value: bool) {
     graph
         .run(

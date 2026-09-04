@@ -10,6 +10,16 @@ pub struct Component {
     pub needs_restock: bool,
 }
 
+pub trait Named {
+    fn name(&self) -> &str;
+}
+
+impl Named for Component {
+    fn name(&self) -> &str {
+        &self.name
+    }
+}
+
 /// Maps a raw Neo4j row into `Component`.
 pub fn row_to_component(row: &Row) -> Component {
     Component {
